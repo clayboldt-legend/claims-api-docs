@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claims API — Schema Reference</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --bg2: #141618;
+    --bg3: #1b1d21;
+    --bg4: #222529;
+    --border: rgba(255,255,255,0.07);
+    --border-mid: rgba(255,255,255,0.12);
+    --text: #e8e9eb;
+    --text-2: #9ea3ad;
+    --text-3: #616672;
+    --accent: #4f7fff;
+    --accent-dim: rgba(79,127,255,0.12);
+    --accent-border: rgba(79,127,255,0.3);
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.1);
+    --green-border: rgba(62,207,142,0.3);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.1);
+    --amber-border: rgba(245,158,11,0.3);
+    --red: #f06464;
+    --red-dim: rgba(240,100,100,0.1);
+    --red-border: rgba(240,100,100,0.3);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.1);
+    --purple-border: rgba(167,139,250,0.3);
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Layout */
+  .layout { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 28px 0 40px;
+  }
+  .sidebar-logo {
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .sidebar-logo .brand { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
+  .sidebar-logo .version { font-size: 11px; color: var(--text-3); font-family: var(--mono); margin-top: 2px; }
+  .nav-group { margin-bottom: 6px; }
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding: 6px 20px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-dim); }
+  .nav-item .method-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-post { background: var(--green); }
+  .dot-get { background: var(--accent); }
+  .dot-webhook { background: var(--purple); }
+  .dot-patch { background: var(--amber); }
+
+  /* Main content */
+  .main { flex: 1; max-width: 860px; padding: 48px 52px 80px; min-width: 0; }
+
+  /* Page header */
+  .page-header { margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .page-header h1 { font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; margin-bottom: 10px; }
+  .page-header p { color: var(--text-2); max-width: 560px; line-height: 1.7; }
+  .meta-pills { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .meta-pill {
+    font-size: 11px; font-family: var(--mono); padding: 3px 10px;
+    border-radius: 99px; border: 1px solid var(--border-mid);
+    color: var(--text-2); background: var(--bg3);
+  }
+
+  /* Section headings */
+  .section { margin-bottom: 52px; }
+  .section-header { margin-bottom: 20px; }
+  .section-header h2 {
+    font-size: 18px; font-weight: 600; color: var(--text);
+    letter-spacing: -0.01em; margin-bottom: 6px;
+  }
+  .section-header p { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+  /* Callout boxes */
+  .callout {
+    padding: 12px 16px; border-radius: var(--radius-sm);
+    font-size: 13px; line-height: 1.6; margin-bottom: 16px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .callout-icon { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+  .callout.info { background: var(--accent-dim); border: 1px solid var(--accent-border); color: #93b4ff; }
+  .callout.warn { background: var(--amber-dim); border: 1px solid var(--amber-border); color: #fcd34d; }
+  .callout.danger { background: var(--red-dim); border: 1px solid var(--red-border); color: #fca5a5; }
+  .callout.success { background: var(--green-dim); border: 1px solid var(--green-border); color: #6ee7b7; }
+  .callout a { color: inherit; }
+
+  /* Endpoint cards */
+  .endpoint { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .endpoint-header {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 18px; cursor: pointer;
+    background: var(--bg2);
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .endpoint-header:hover { background: var(--bg3); }
+  .method {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: var(--radius-sm); white-space: nowrap;
+    flex-shrink: 0; margin-top: 2px; letter-spacing: 0.04em;
+  }
+  .method.POST { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+  .method.GET  { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+  .method.PATCH { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber-border); }
+
+  .endpoint-path-wrap { flex: 1; min-width: 0; }
+  .endpoint-path { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .endpoint-path .param { color: var(--accent); }
+  .endpoint-desc { font-size: 12px; color: var(--text-2); margin-top: 3px; }
+
+  .chevron { color: var(--text-3); font-size: 10px; margin-top: 4px; flex-shrink: 0; transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .endpoint-body { display: none; border-top: 1px solid var(--border); }
+  .endpoint-body.open { display: block; }
+  .endpoint-body-inner { padding: 20px 18px; }
+
+  /* Field tables */
+  .field-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .field-table th {
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+    text-align: left; padding: 0 10px 8px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .field-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 12.5px; }
+  .field-table tr:last-child td { border-bottom: none; }
+  .field-table .field-name { font-family: var(--mono); font-size: 12px; color: var(--text); white-space: nowrap; }
+  .field-table .field-notes { color: var(--text-2); line-height: 1.5; }
+  .type-badge {
+    font-family: var(--mono); font-size: 11px; padding: 2px 7px;
+    border-radius: 4px; background: var(--bg4); color: var(--text-2);
+    white-space: nowrap; border: 1px solid var(--border);
+  }
+  .badge-req { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; background: var(--red-dim); color: var(--red); border: 1px solid var(--red-border); white-space: nowrap; }
+  .badge-opt { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; background: var(--bg4); color: var(--text-3); border: 1px solid var(--border); white-space: nowrap; }
+
+  /* Code blocks */
+  .code-block {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px; font-family: var(--mono);
+    font-size: 12px; color: var(--text-2);
+    line-height: 1.7; white-space: pre; overflow-x: auto;
+    margin-top: 8px;
+  }
+  .code-key { color: #93b4ff; }
+  .code-str { color: #86efac; }
+  .code-num { color: #fda4af; }
+  .code-comment { color: var(--text-3); font-style: italic; }
+  .code-null { color: var(--amber); }
+
+  /* Sub-section within endpoint */
+  .sub { margin-top: 18px; }
+  .sub:first-child { margin-top: 0; }
+  .sub-label {
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    margin-bottom: 8px;
+  }
+
+  /* Response pill */
+  .response-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; padding: 3px 10px;
+    border-radius: 99px; margin-bottom: 6px;
+  }
+  .r201 { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+  .r200 { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+
+  /* Webhook cards */
+  .webhook-card { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .webhook-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; background: var(--bg2);
+    cursor: pointer; user-select: none; transition: background 0.15s;
+  }
+  .webhook-header:hover { background: var(--bg3); }
+  .event-pill {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: var(--radius-sm);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .ep-status { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+  .ep-reject { background: var(--red-dim); color: var(--red); border: 1px solid var(--red-border); }
+  .ep-message { background: var(--purple-dim); color: var(--purple); border: 1px solid var(--purple-border); }
+  .webhook-desc { font-size: 12px; color: var(--text-2); flex: 1; }
+  .webhook-audience {
+    font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 4px; white-space: nowrap; flex-shrink: 0;
+  }
+  .aud-safe { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+  .aud-sensitive { background: var(--red-dim); color: var(--red); border: 1px solid var(--red-border); }
+  .webhook-body { display: none; border-top: 1px solid var(--border); padding: 20px 18px; }
+  .webhook-body.open { display: block; }
+
+  /* Status table */
+  .status-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .status-table th { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 10px 16px; background: var(--bg3); border-bottom: 1px solid var(--border); }
+  .status-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; line-height: 1.5; color: var(--text-2); }
+  .status-table tr:last-child td { border-bottom: none; }
+  .status-chip { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; display: inline-block; }
+  .sc-grey   { background: var(--bg4); color: var(--text-2); border: 1px solid var(--border-mid); }
+  .sc-amber  { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber-border); }
+  .sc-blue   { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+  .sc-green  { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+  .sc-red    { background: var(--red-dim); color: var(--red); border: 1px solid var(--red-border); }
+  .aud-tag { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-left: 6px; vertical-align: middle; }
+  .at-both     { background: var(--green-dim); color: var(--green); }
+  .at-partner  { background: var(--amber-dim); color: var(--amber); }
+
+  /* Reason code table */
+  .reason-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .reason-table th { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 0 10px 8px; border-bottom: 1px solid var(--border); }
+  .reason-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--text-2); vertical-align: top; }
+  .reason-table tr:last-child td { border-bottom: none; }
+
+  /* Object schemas section */
+  .schema-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+  .schema-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px; background: var(--bg2); cursor: pointer;
+    user-select: none; transition: background 0.15s;
+  }
+  .schema-header:hover { background: var(--bg3); }
+  .schema-name { font-family: var(--mono); font-size: 13px; color: var(--text); font-weight: 600; }
+  .schema-desc { font-size: 12px; color: var(--text-2); flex: 1; }
+  .schema-body { display: none; border-top: 1px solid var(--border); padding: 16px 18px; }
+  .schema-body.open { display: block; }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 40px 0; }
+
+  /* Webhook security section */
+  .security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .security-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+  .security-card h4 { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .security-card p { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+  code { font-family: var(--mono); font-size: 11.5px; background: var(--bg3); padding: 1px 5px; border-radius: 3px; color: var(--text-2); border: 1px solid var(--border); }
+
+  /* Status flow diagram */
+  .flow-diagram { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; overflow-x: auto; }
+  .flow-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0; flex-wrap: nowrap; }
+  .flow-node {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    padding: 7px 12px; border-radius: var(--radius-sm); white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .flow-arrow { color: var(--text-3); font-size: 12px; flex-shrink: 0; }
+  .flow-note { font-size: 11px; color: var(--text-3); margin-top: 10px; }
+  .flow-branch { display: flex; flex-direction: column; gap: 8px; }
+  .flow-split { display: flex; flex-direction: column; gap: 6px; }
+  .flow-split-label { font-size: 10px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-left: 4px; }
+
+  @media (max-width: 720px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); padding: 16px 0; }
+    .main { padding: 24px 20px 60px; }
+    .security-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">Claims API</div>
+      <div class="version">v1.0 · REST + Webhooks</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Overview</div>
+      <a class="nav-item active" href="#overview">Introduction</a>
+      <a class="nav-item" href="#statuses">Status lifecycle</a>
+      <a class="nav-item" href="#objects">Object schemas</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Inbound endpoints</div>
+      <a class="nav-item" href="#post-incidents">
+        <span class="method-dot dot-post"></span>POST /incidents
+      </a>
+      <a class="nav-item" href="#post-attachments">
+        <span class="method-dot dot-post"></span>POST /incidents/:id/attachments
+      </a>
+      <a class="nav-item" href="#post-messages">
+        <span class="method-dot dot-post"></span>POST /incidents/:id/messages
+      </a>
+      <a class="nav-item" href="#get-incident">
+        <span class="method-dot dot-get"></span>GET /incidents/:id
+      </a>
+      <a class="nav-item" href="#get-messages">
+        <span class="method-dot dot-get"></span>GET /incidents/:id/messages
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Outbound webhooks</div>
+      <a class="nav-item" href="#wh-status">
+        <span class="method-dot dot-webhook"></span>incident.status.updated
+      </a>
+      <a class="nav-item" href="#wh-rejected">
+        <span class="method-dot dot-webhook"></span>incident.decision.rejected
+      </a>
+      <a class="nav-item" href="#wh-message">
+        <span class="method-dot dot-webhook"></span>incident.message.created
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Reference</div>
+      <a class="nav-item" href="#webhook-security">Webhook security</a>
+      <a class="nav-item" href="#errors">Error codes</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Overview -->
+    <section id="overview">
+      <div class="page-header">
+        <h1>Claims API</h1>
+        <p>Enables partner systems to submit, manage, and track damage and loss incident claims on behalf of property hosts. The partner is the sole integration point — hosts interact only with partner-branded interfaces and have no visibility of the claims handler.</p>
+        <div class="meta-pills">
+          <span class="meta-pill">Base URL: https://api.claims.example.com/v1</span>
+          <span class="meta-pill">Auth: Bearer token</span>
+          <span class="meta-pill">Content-Type: application/json</span>
+          <span class="meta-pill">Dates: ISO 8601</span>
+          <span class="meta-pill">Currency: ISO 4217</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status lifecycle -->
+    <section id="statuses" class="section">
+      <div class="section-header">
+        <h2>Status lifecycle</h2>
+        <p>Incidents move through a defined set of statuses. Some are safe to surface to the host; <strong>rejected</strong> is partner-only — the host must never be told directly that a claim has been rejected by the claims handler.</p>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon">⚠</span>
+        <div>The <strong>rejected</strong> status is delivered via a separate webhook event (<code>incident.decision.rejected</code>) and must never be forwarded directly to a host notification system. The partner decides independently how to respond to the host — whether to absorb the cost, escalate internally, or decline on their own terms.</div>
+      </div>
+
+      <table class="status-table">
+        <tr>
+          <th style="width:185px">Status</th>
+          <th style="width:160px">Audience</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td><span class="status-chip sc-grey">incident_reported</span></td>
+          <td><span class="aud-tag at-both">partner + host</span></td>
+          <td>Initial submission received. Safe to reflect to the host as "claim submitted".</td>
+        </tr>
+        <tr>
+          <td><span class="status-chip sc-amber">insufficient_information</span></td>
+          <td><span class="aud-tag at-both">partner + host</span></td>
+          <td>More detail is required before processing can continue. The partner should prompt the host to reply via the message thread. Host-facing label suggestion: "more information required".</td>
+        </tr>
+        <tr>
+          <td><span class="status-chip sc-blue">in_review</span></td>
+          <td><span class="aud-tag at-both">partner + host</span></td>
+          <td>Automatically set when a host message is received — agents are reviewing it. Safe to surface to the host as "under review".</td>
+        </tr>
+        <tr>
+          <td><span class="status-chip sc-green">resolved</span></td>
+          <td><span class="aud-tag at-both">partner + host</span></td>
+          <td>Payout agreed. The payload includes <code>payout_amount</code> and <code>payout_currency</code>. Partner surfaces this as confirmation of reimbursement.</td>
+        </tr>
+        <tr>
+          <td><span class="status-chip sc-red">rejected</span></td>
+          <td><span class="aud-tag at-partner">partner only</span></td>
+          <td>The claims handler will not be paying out on this claim. Delivered privately via <code>incident.decision.rejected</code>. The partner decides how to respond to the host independently, in their own words.</td>
+        </tr>
+      </table>
+
+      <div style="margin-top: 24px;">
+        <div class="sub-label">Typical status flow</div>
+        <div class="flow-diagram" style="margin-top: 10px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="flow-node sc-grey">incident_reported</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-node sc-blue">in_review</span>
+            <span class="flow-arrow">→</span>
+            <span style="display:flex;flex-direction:column;gap:6px;">
+              <span style="display:flex;align-items:center;gap:8px;">
+                <span class="flow-node sc-green">resolved</span>
+                <span style="font-size:11px;color:#3ecf8e;font-weight:600;">✓ notify host</span>
+              </span>
+              <span style="display:flex;align-items:center;gap:8px;">
+                <span class="flow-node sc-red">rejected</span>
+                <span style="font-size:11px;color:#f06464;font-weight:600;">⚠ partner only</span>
+              </span>
+            </span>
+          </div>
+          <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11px;color:var(--text-3)">If more info needed:</span>
+            <span class="flow-node sc-blue" style="font-size:10px;padding:4px 9px;">in_review</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-node sc-amber" style="font-size:10px;padding:4px 9px;">insufficient_information</span>
+            <span class="flow-arrow">→</span>
+            <span style="font-size:11px;color:var(--text-3)">host replies</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-node sc-blue" style="font-size:10px;padding:4px 9px;">in_review</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Object Schemas -->
+    <section id="objects" class="section">
+      <div class="section-header">
+        <h2>Object schemas</h2>
+        <p>Shared objects referenced across multiple endpoints.</p>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-header" onclick="toggleSchema(this)">
+          <span class="schema-name">Item</span>
+          <span class="schema-desc">A single damaged or lost item within an incident</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="schema-body">
+          <table class="field-table">
+            <tr><th>Field</th><th>Type</th><th></th><th>Notes</th></tr>
+            <tr><td class="field-name">description</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Nature of the damage and corrective action taken. Should be specific — e.g. "Temperature adjustment handle was missing from shower control. Replacement part ordered to match colour and fittings."</td></tr>
+            <tr><td class="field-name">claim_amount</td><td><span class="type-badge">number</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Decimal value in the parent incident's <code>currency</code>.</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-header" onclick="toggleSchema(this)">
+          <span class="schema-name">Attachment</span>
+          <span class="schema-desc">A file — photo, invoice, or other evidence</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="schema-body">
+          <table class="field-table">
+            <tr><th>Field</th><th>Type</th><th></th><th>Notes</th></tr>
+            <tr><td class="field-name">type</td><td><span class="type-badge">enum</span></td><td><span class="badge-req">required</span></td><td class="field-notes"><code>invoice</code> · <code>damage_photo</code> · <code>pre_damage_photo</code> · <code>other</code></td></tr>
+            <tr><td class="field-name">filename</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Original filename including extension.</td></tr>
+            <tr><td class="field-name">url</td><td><span class="type-badge">string</span></td><td><span class="badge-opt">optional*</span></td><td class="field-notes">Pre-signed URL to the hosted file. Either <code>url</code> or <code>data</code> must be present.</td></tr>
+            <tr><td class="field-name">data</td><td><span class="type-badge">string</span></td><td><span class="badge-opt">optional*</span></td><td class="field-notes">Base64-encoded file content. Either <code>url</code> or <code>data</code> must be present. Max 10MB per file.</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="schema-card">
+        <div class="schema-header" onclick="toggleSchema(this)">
+          <span class="schema-name">Message</span>
+          <span class="schema-desc">A single message in an incident thread</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="schema-body">
+          <table class="field-table">
+            <tr><th>Field</th><th>Type</th><th></th><th>Notes</th></tr>
+            <tr><td class="field-name">message_id</td><td><span class="type-badge">string</span></td><td>—</td><td class="field-notes">Server-assigned identifier.</td></tr>
+            <tr><td class="field-name">sender_type</td><td><span class="type-badge">enum</span></td><td><span class="badge-req">required</span></td><td class="field-notes"><code>host</code> — sent by the property manager. <code>claims_agent</code> — sent by the claims handler.</td></tr>
+            <tr><td class="field-name">body</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Message text.</td></tr>
+            <tr><td class="field-name">attachments</td><td><span class="type-badge">Attachment[]</span></td><td><span class="badge-opt">optional</span></td><td class="field-notes">Evidence attached to this specific message.</td></tr>
+            <tr><td class="field-name">created_at</td><td><span class="type-badge">datetime</span></td><td>—</td><td class="field-notes">ISO 8601 UTC timestamp.</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- INBOUND ENDPOINTS -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Inbound endpoints</h2>
+        <p>Calls made from the partner system to the Claims API.</p>
+      </div>
+
+      <!-- POST /incidents -->
+      <div id="post-incidents" class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <div class="endpoint-path-wrap">
+            <div class="endpoint-path">/incidents</div>
+            <div class="endpoint-desc">Create a new damage or loss incident claim</div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-body-inner">
+            <div class="sub">
+              <div class="sub-label">Request body</div>
+              <table class="field-table">
+                <tr><th>Field</th><th>Type</th><th></th><th>Notes</th></tr>
+                <tr><td class="field-name">account_name</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Property management account name.</td></tr>
+                <tr><td class="field-name">reservation_code</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Unique booking confirmation code from the partner system.</td></tr>
+                <tr><td class="field-name">listing_id</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Listing identifier as used in the partner system.</td></tr>
+                <tr><td class="field-name">guest_name</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Full name of the guest.</td></tr>
+                <tr><td class="field-name">check_in</td><td><span class="type-badge">date</span></td><td><span class="badge-req">required</span></td><td class="field-notes">ISO 8601 date — YYYY-MM-DD.</td></tr>
+                <tr><td class="field-name">check_out</td><td><span class="type-badge">date</span></td><td><span class="badge-req">required</span></td><td class="field-notes">ISO 8601 date — YYYY-MM-DD.</td></tr>
+                <tr><td class="field-name">currency</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">ISO 4217 currency code — e.g. <code>AUD</code>, <code>USD</code>, <code>GBP</code>.</td></tr>
+                <tr><td class="field-name">incident_description</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Free-text overview of the incident. Should be specific and describe how damage occurred.</td></tr>
+                <tr><td class="field-name">items</td><td><span class="type-badge">Item[]</span></td><td><span class="badge-req">required</span></td><td class="field-notes">One or more damaged or lost items. See Item schema above. Min 1.</td></tr>
+                <tr><td class="field-name">attachments</td><td><span class="type-badge">Attachment[]</span></td><td><span class="badge-opt">optional</span></td><td class="field-notes">Invoices and photos at time of submission. Can be added later via <code>POST /incidents/:id/attachments</code>.</td></tr>
+              </table>
+            </div>
+            <div class="sub">
+              <div class="sub-label">Example request</div>
+              <div class="code-block">{
+  <span class="code-key">"account_name"</span>: <span class="code-str">"the Cassa"</span>,
+  <span class="code-key">"reservation_code"</span>: <span class="code-str">"HMNQJZFTQM"</span>,
+  <span class="code-key">"listing_id"</span>: <span class="code-str">"Ocean-2-5208"</span>,
+  <span class="code-key">"guest_name"</span>: <span class="code-str">"Xena Xu"</span>,
+  <span class="code-key">"check_in"</span>: <span class="code-str">"2026-04-01"</span>,
+  <span class="code-key">"check_out"</span>: <span class="code-str">"2026-04-03"</span>,
+  <span class="code-key">"currency"</span>: <span class="code-str">"AUD"</span>,
+  <span class="code-key">"incident_description"</span>: <span class="code-str">"After guest departure, a shower temperature adjustment handle was found missing and one chair had missing screws."</span>,
+  <span class="code-key">"items"</span>: [
+    {
+      <span class="code-key">"description"</span>: <span class="code-str">"Shower control knob (temperature handle) missing. Replacement part ordered to match colour and fittings."</span>,
+      <span class="code-key">"claim_amount"</span>: <span class="code-num">229.50</span>
+    },
+    {
+      <span class="code-key">"description"</span>: <span class="code-str">"Chair found with missing screws. Technician arranged to supply and reinstall."</span>,
+      <span class="code-key">"claim_amount"</span>: <span class="code-num">88.00</span>
+    }
+  ],
+  <span class="code-key">"attachments"</span>: [
+    {
+      <span class="code-key">"type"</span>: <span class="code-str">"damage_photo"</span>,
+      <span class="code-key">"filename"</span>: <span class="code-str">"shower-knob-missing.jpg"</span>,
+      <span class="code-key">"url"</span>: <span class="code-str">"https://storage.example.com/uploads/shower-knob-missing.jpg"</span>
+    }
+  ]
+}</div>
+            </div>
+            <div class="sub">
+              <div class="response-pill r201">201 Created</div>
+              <div class="code-block">{
+  <span class="code-key">"incident_id"</span>: <span class="code-str">"INC-20260401-8F3K"</span>,
+  <span class="code-key">"status"</span>: <span class="code-str">"incident_reported"</span>,
+  <span class="code-key">"total_claim_amount"</span>: <span class="code-num">317.50</span>,
+  <span class="code-key">"currency"</span>: <span class="code-str">"AUD"</span>,
+  <span class="code-key">"created_at"</span>: <span class="code-str">"2026-04-04T09:00:00Z"</span>
+}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /incidents/:id/attachments -->
+      <div id="post-attachments" class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <div class="endpoint-path-wrap">
+            <div class="endpoint-path">/incidents/<span class="param">:incident_id</span>/attachments</div>
+            <div class="endpoint-desc">Add supporting documents or photos to an existing incident</div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-body-inner">
+            <div class="callout info">
+              <span class="callout-icon">ℹ</span>
+              <div>Use this to send follow-up invoices or photos after initial submission — for example when a repair has been completed and the invoice arrives later.</div>
+            </div>
+            <div class="sub">
+              <div class="sub-label">Request body</div>
+              <table class="field-table">
+                <tr><th>Field</th><th>Type</th><th></th><th>Notes</th></tr>
+                <tr><td class="field-name">attachments</td><td><span class="type-badge">Attachment[]</span></td><td><span class="badge-req">required</span></td><td class="field-notes">One or more attachments. Same Attachment schema as incident creation. Min 1.</td></tr>
+              </table>
+            </div>
+            <div class="sub">
+              <div class="response-pill r200">200 OK</div>
+              <div class="code-block">{
+  <span class="code-key">"incident_id"</span>: <span class="code-str">"INC-20260401-8F3K"</span>,
+  <span class="code-key">"attachments_added"</span>: <span class="code-num">2</span>
+}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /incidents/:id/messages -->
+      <div id="post-messages" class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <div class="endpoint-path-wrap">
+            <div class="endpoint-path">/incidents/<span class="param">:incident_id</span>/messages</div>
+            <div class="endpoint-desc">Send a message on an incident thread</div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-body-inner">
+            <div class="callout info">
+              <span class="callout-icon">ℹ</span>
+              <div>This endpoint is used in both directions. The partner calls it with <code>sender_type: "host"</code> when a host replies to a notification. Sending a message with <code>sender_type: "host"</code> will automatically transition the incident status to <code>in_review</code>.</div>
+            </div>
+            <div class="sub">
+              <div class="sub-label">Request body</div>
+              <table class="field-table">
+                <tr><th>Field</th><th>Type</th><th></th><th>Notes</th></tr>
+                <tr><td class="field-name">sender_type</td><td><span class="type-badge">enum</span></td><td><span class="badge-req">required</span></td><td class="field-notes"><code>host</code> — message originated from the property manager.</td></tr>
+                <tr><td class="field-name">body</td><td><span class="type-badge">string</span></td><td><span class="badge-req">required</span></td><td class="field-notes">Message text.</td></tr>
+                <tr><td class="field-name">attachments</td><td><span class="type-badge">Attachment[]</span></td><td><span class="badge-opt">optional</span></td><td class="field-notes">Any evidence attached to this specific message — e.g. a receipt provided in response to a request.</td></tr>
+              </table>
+            </div>
+            <div class="sub">
+              <div class="response-pill r201">201 Created</div>
+              <div class="code-block">{
+  <span class="code-key">"message_id"</span>: <span class="code-str">"MSG-0047"</span>,
+  <span class="code-key">"incident_id"</span>: <span class="code-str">"INC-20260401-8F3K"</span>,
+  <span class="code-key">"sender_type"</span>: <span class="code-str">"host"</span>,
+  <span class="code-key">"created_at"</span>: <span class="code-str">"2026-04-02T14:23:00Z"</span>
+}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /incidents/:id -->
+      <div id="get-incident" class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <div class="endpoint-path-wrap">
+            <div class="endpoint-path">/incidents/<span class="param">:incident_id</span></div>
+            <div class="endpoint-desc">Fetch full incident detail including items, status, and thread</div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-body-inner">
+            <div class="sub">
+              <div class="response-pill r200">200 OK</div>
+              <div class="code-block">{
+  <span class="code-key">"incident_id"</span>: <span class="code-str">"INC-20260401-8F3K"</span>,
+  <span class="code-key">"status"</span>: <span class="code-str">"resolved"</span>,
+  <span class="code-key">"account_name"</span>: <span class="code-str">"the Cassa"</span>,
+  <span class="code-key">"reservation_code"</span>: <span class="code-str">"HMNQJZFTQM"</span>,
+  <span class="code-key">"listing_id"</span>: <span class="code-str">"Ocean-2-5208"</span>,
+  <span class="code-key">"guest_name"</span>: <span class="code-str">"Xena Xu"</span>,
+  <span class="code-key">"check_in"</span>: <span class="code-str">"2026-04-01"</span>,
+  <span class="code-key">"check_out"</span>: <span class="code-str">"2026-04-03"</span>,
+  <span class="code-key">"currency"</span>: <span class="code-str">"AUD"</span>,
+  <span class="code-key">"total_claim_amount"</span>: <span class="code-num">317.50</span>,
+  <span class="code-key">"payout_amount"</span>: <span class="code-num">317.50</span>,      <span class="code-comment">// present when status = resolved</span>
+  <span class="code-key">"payout_currency"</span>: <span class="code-str">"AUD"</span>,   <span class="code-comment">// present when status = resolved</span>
+  <span class="code-key">"incident_description"</span>: <span class="code-str">"..."</span>,
+  <span class="code-key">"items"</span>: [ <span class="code-comment">/* Item[] */</span> ],
+  <span class="code-key">"attachments"</span>: [ <span class="code-comment">/* Attachment[] */</span> ],
+  <span class="code-key">"messages"</span>: [ <span class="code-comment">/* Message[] */</span> ],
+  <span class="code-key">"created_at"</span>: <span class="code-str">"2026-04-04T09:00:00Z"</span>,
+  <span class="code-key">"updated_at"</span>: <span class="code-str">"2026-04-06T16:00:00Z"</span>
+}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /incidents/:id/messages -->
+      <div id="get-messages" class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <div class="endpoint-path-wrap">
+            <div class="endpoint-path">/incidents/<span class="param">:incident_id</span>/messages</div>
+            <div class="endpoint-desc">Fetch the full message thread for an incident</div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-body-inner">
+            <div class="sub">
+              <div class="response-pill r200">200 OK</div>
+              <div class="code-block">[
+  {
+    <span class="code-key">"message_id"</span>: <span class="code-str">"MSG-0047"</span>,
+    <span class="code-key">"sender_type"</span>: <span class="code-str">"host"</span>,
+    <span class="code-key">"body"</span>: <span class="code-str">"Please see attached invoice for the replacement part."</span>,
+    <span class="code-key">"attachments"</span>: [ <span class="code-comment">/* Attachment[] */</span> ],
+    <span class="code-key">"created_at"</span>: <span class="code-str">"2026-04-02T14:23:00Z"</span>
+  },
+  {
+    <span class="code-key">"message_id"</span>: <span class="code-str">"MSG-0048"</span>,
+    <span class="code-key">"sender_type"</span>: <span class="code-str">"claims_agent"</span>,
+    <span class="code-key">"body"</span>: <span class="code-str">"Thank you, we are reviewing your submission."</span>,
+    <span class="code-key">"attachments"</span>: [],
+    <span class="code-key">"created_at"</span>: <span class="code-str">"2026-04-03T10:00:00Z"</span>
+  }
+]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- WEBHOOKS -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Outbound webhooks</h2>
+        <p>The Claims API pushes events to a URL registered by the partner. All events are sent as <code>POST</code> requests with <code>Content-Type: application/json</code>. A <code>200</code> response is expected within 5 seconds; failed deliveries are retried with exponential backoff (max 5 attempts over 24 hours).</p>
+      </div>
+
+      <!-- incident.status.updated -->
+      <div id="wh-status" class="webhook-card">
+        <div class="webhook-header" onclick="toggleWebhook(this)">
+          <span class="event-pill ep-status">incident.status.updated</span>
+          <span class="webhook-desc">Status changed to a value safe to surface to the host</span>
+          <span class="webhook-audience aud-safe">partner + host</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="webhook-body">
+          <div class="callout success">
+            <span class="callout-icon">✓</span>
+            <div>Fires on transitions to: <code>incident_reported</code>, <code>insufficient_information</code>, <code>in_review</code>, <code>resolved</code>. The partner may map these to their own label set. The <code>note</code> field is a suggested message — partners should use their own copy and branding.</div>
+          </div>
+          <div class="sub-label" style="margin-bottom:8px">Payload</div>
+          <div class="code-block">{
+  <span class="code-key">"event"</span>: <span class="code-str">"incident.status.updated"</span>,
+  <span class="code-key">"incident_id"</span>: <span class="code-str">"INC-20260401-8F3K"</span>,
+  <span class="code-key">"previous_status"</span>: <span class="code-str">"insufficient_information"</span>,
+  <span class="code-key">"new_status"</span>: <span class="code-str">"in_review"</span>,
+  <span class="code-key">"note"</span>: <span class="code-str">"Your message has been received and the claim is now under review."</span>,
+
+  <span class="code-comment">// Only present when new_status = "resolved"</span>
+  <span class="code-key">"payout_amount"</span>: <span class="code-null">null</span>,
+  <span class="code-key">"payout_currency"</span>: <span class="code-null">null</span>,
+
+  <span class="code-key">"updated_at"</span>: <span class="code-str">"2026-04-05T11:00:00Z"</span>
+}</div>
+        </div>
+      </div>
+
+      <!-- incident.decision.rejected -->
+      <div id="wh-rejected" class="webhook-card">
+        <div class="webhook-header" onclick="toggleWebhook(this)">
+          <span class="event-pill ep-reject">incident.decision.rejected</span>
+          <span class="webhook-desc">Claim will not be paid — partner-only, do not forward to host</span>
+          <span class="webhook-audience aud-sensitive">partner only</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="webhook-body">
+          <div class="callout danger">
+            <span class="callout-icon">⚠</span>
+            <div>This event is deliberately separate from <code>incident.status.updated</code> so it cannot be accidentally wired into a host-facing notification handler. The partner must handle this internally and decide their own response to the host — whether to absorb the cost, escalate, or decline — on their own terms and in their own words.</div>
+          </div>
+          <div class="sub-label" style="margin-bottom:8px">Payload</div>
+          <div class="code-block">{
+  <span class="code-key">"event"</span>: <span class="code-str">"incident.decision.rejected"</span>,
+  <span class="code-key">"incident_id"</span>: <span class="code-str">"INC-20260401-8F3K"</span>,
+  <span class="code-key">"reason_code"</span>: <span class="code-str">"insufficient_evidence"</span>,
+  <span class="code-key">"reason_detail"</span>: <span class="code-str">"No valid invoice or proof of damage was provided within the review window."</span>,
+  <span class="code-key">"updated_at"</span>: <span class="code-str">"2026-04-06T09:00:00Z"</span>
+}</div>
+          <div class="sub-label" style="margin-top:18px;margin-bottom:8px">Reason codes</div>
+          <table class="reason-table">
+            <tr><th style="width:190px">Code</th><th>Meaning</th></tr>
+            <tr><td><code>insufficient_evidence</code></td><td>Photos or invoice not provided or not acceptable.</td></tr>
+            <tr><td><code>not_covered</code></td><td>Damage type falls outside the scheme's coverage terms.</td></tr>
+            <tr><td><code>duplicate_claim</code></td><td>This incident was already submitted or reimbursed.</td></tr>
+            <tr><td><code>outside_window</code></td><td>Claim submitted outside the eligible reporting period.</td></tr>
+            <tr><td><code>other</code></td><td>See <code>reason_detail</code> for a free-text explanation.</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- incident.message.created -->
+      <div id="wh-message" class="webhook-card">
+        <div class="webhook-header" onclick="toggleWebhook(this)">
+          <span class="event-pill ep-message">incident.message.created</span>
+          <span class="webhook-desc">A claims agent has posted a message for the host</span>
+          <span class="webhook-audience aud-safe">partner + host</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="webhook-body">
+          <div class="callout info">
+            <span class="callout-icon">ℹ</span>
+            <div>The partner should surface this to the host under their own branding — e.g. "A message regarding your claim." The host has no awareness of a third-party claims handler. Only messages with <code>sender_type: "claims_agent"</code> are sent via webhook; host messages are submitted by the partner via <code>POST /incidents/:id/messages</code>.</div>
+          </div>
+          <div class="sub-label" style="margin-bottom:8px">Payload</div>
+          <div class="code-block">{
+  <span class="code-key">"event"</span>: <span class="code-str">"incident.message.created"</span>,
+  <span class="code-key">"incident_id"</span>: <span class="code-str">"INC-20260401-8F3K"</span>,
+  <span class="code-key">"message_id"</span>: <span class="code-str">"MSG-0048"</span>,
+  <span class="code-key">"sender_type"</span>: <span class="code-str">"claims_agent"</span>,
+  <span class="code-key">"body"</span>: <span class="code-str">"Could you provide the original purchase receipt for the shower control knob?"</span>,
+  <span class="code-key">"attachments"</span>: [],
+  <span class="code-key">"created_at"</span>: <span class="code-str">"2026-04-03T10:00:00Z"</span>
+}</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Webhook security -->
+    <section id="webhook-security" class="section">
+      <div class="section-header">
+        <h2>Webhook security</h2>
+        <p>All outbound webhook payloads are signed. Partners should verify signatures before processing.</p>
+      </div>
+      <div class="security-grid">
+        <div class="security-card">
+          <h4>Signature header</h4>
+          <p>Every request includes an <code>X-Claims-Signature</code> header containing an HMAC-SHA256 digest of the raw request body, signed with your shared secret.</p>
+        </div>
+        <div class="security-card">
+          <h4>Verification</h4>
+          <p>Compute <code>HMAC-SHA256(secret, raw_body)</code> and compare to the header value using a constant-time comparison to prevent timing attacks.</p>
+        </div>
+        <div class="security-card">
+          <h4>Replay protection</h4>
+          <p>Each payload includes a <code>delivered_at</code> timestamp. Reject any webhook where <code>delivered_at</code> is more than 5 minutes in the past.</p>
+        </div>
+        <div class="security-card">
+          <h4>Retry behaviour</h4>
+          <p>Return <code>200</code> within 5 seconds to acknowledge. On failure, retries occur at 30s, 5m, 30m, 2h, 12h. After 5 attempts the event is marked undelivered.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error codes -->
+    <section id="errors" class="section">
+      <div class="section-header">
+        <h2>Error codes</h2>
+        <p>All error responses follow a consistent shape.</p>
+      </div>
+      <div class="code-block" style="margin-bottom:16px">{
+  <span class="code-key">"error"</span>: {
+    <span class="code-key">"code"</span>: <span class="code-str">"VALIDATION_ERROR"</span>,
+    <span class="code-key">"message"</span>: <span class="code-str">"items must contain at least one entry"</span>,
+    <span class="code-key">"field"</span>: <span class="code-str">"items"</span>   <span class="code-comment">// present for field-level errors</span>
+  }
+}</div>
+      <table class="status-table">
+        <tr><th style="width:80px">HTTP</th><th style="width:200px">Code</th><th>Meaning</th></tr>
+        <tr><td>400</td><td><code>VALIDATION_ERROR</code></td><td>A required field is missing or a value is invalid.</td></tr>
+        <tr><td>401</td><td><code>UNAUTHORIZED</code></td><td>Bearer token missing or invalid.</td></tr>
+        <tr><td>403</td><td><code>FORBIDDEN</code></td><td>Authenticated partner does not have access to this incident.</td></tr>
+        <tr><td>404</td><td><code>NOT_FOUND</code></td><td>Incident ID does not exist.</td></tr>
+        <tr><td>409</td><td><code>CONFLICT</code></td><td>Incident already exists for this reservation code.</td></tr>
+        <tr><td>422</td><td><code>UNPROCESSABLE</code></td><td>Request is well-formed but cannot be acted on — e.g. adding a message to a closed incident.</td></tr>
+        <tr><td>429</td><td><code>RATE_LIMITED</code></td><td>Too many requests. Respect the <code>Retry-After</code> header.</td></tr>
+        <tr><td>500</td><td><code>INTERNAL_ERROR</code></td><td>Unexpected server error. Safe to retry with backoff.</td></tr>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  function toggleEndpoint(header) {
+    const body = header.nextElementSibling;
+    const chev = header.querySelector('.chevron');
+    const open = body.classList.toggle('open');
+    chev.classList.toggle('open', open);
+  }
+  function toggleWebhook(header) {
+    const body = header.nextElementSibling;
+    const chev = header.querySelector('.chevron');
+    const open = body.classList.toggle('open');
+    chev.classList.toggle('open', open);
+  }
+  function toggleSchema(header) {
+    const body = header.nextElementSibling;
+    const chev = header.querySelector('.chevron');
+    const open = body.classList.toggle('open');
+    chev.classList.toggle('open', open);
+  }
+
+  // Smooth scroll + active nav
+  document.querySelectorAll('.nav-item[href]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+
+  // Highlight nav on scroll
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navItems = document.querySelectorAll('.nav-item[href]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+    });
+    navItems.forEach(nav => {
+      nav.classList.toggle('active', nav.getAttribute('href') === '#' + current);
+    });
+  }, { passive: true });
+</script>
+</body>
+</html>
